@@ -18,13 +18,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -56,6 +58,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -71,7 +75,7 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          npx @yao-pkg/pkg . \
+          npx --yes @yao-pkg/pkg@6.27.0 . \
             --targets ${{ matrix.target }} \
             --output ${{ matrix.asset }}
           mkdir -p out
@@ -84,6 +88,8 @@ jobs:
 
   release:
     needs: build
+    permissions:
+      contents: write
     # Not `success()`: a single platform failing or losing its runner should
     # still publish the builds that worked. A release with three binaries beats
     # a release with none while somebody investigates the fourth.
